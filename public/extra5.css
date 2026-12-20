@@ -1,0 +1,24 @@
+.redraw{max-height:400px;object-fit:contain;margin:16px auto;background:white}
+.numbers,.katex-display,.solution,.statement,.q,.opt>span:last-child{overflow-x:auto;max-width:100%}
+.numbers table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.numbers td,.numbers th{border:1px solid #dbe4f3;padding:8px;text-align:center}
+.numbers th{background:#f2f7ff}
+.solution{line-height:1.75;margin:14px 0}
+.katex{font-size:1.08em}
+.q{font-size:18px;line-height:1.65;font-weight:500}
+@media(max-width:600px){.quiz .pad,.quiz.pad{padding:16px}.q{font-size:17px}.pdfhead{flex-wrap:wrap}.quiz .bar{flex-wrap:wrap}}
+.sixbadge{display:inline-block;padding:5px 11px;border-radius:8px;background:#e9f1ff;color:#174697;font-weight:600;font-size:14px;max-width:100%}
+.cityEntry{background:#edf4ff;border:1px solid #d3e2ff;border-radius:16px;padding:16px 22px;gap:12px}
+.cityEntry button{font-size:14px;flex-shrink:0}
+.subselect{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:600}
+.subselect select,select#subkind{font-size:15px;max-width:100%;min-width:0;text-overflow:ellipsis;font-weight:400}
+.docgrid section{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.docgrid section .thin{width:100%}
+@media(max-width:580px){.cityEntry{padding:14px}.cityEntry .chip{padding:9px}.cityEntry b{font-size:15px}.cityEntry p{font-size:12px}.docgrid section{padding:16px}.frow select{width:100%}}
+#account{order:3;white-space:nowrap;font-size:14px;padding:9px 13px}
+#account:not(.primary):not(.bad){color:#194cb5;background:#edf4ff}
+.enter7{width:100%;text-decoration:none;font-weight:bold}
+.join7{padding:14px;border-radius:14px;background:#f0f5ff}
+#who7{overflow-wrap:anywhere}
+@media(max-width:930px){.brand small{display:none}.links{gap:10px}}
+@media(max-width:680px){nav{display:grid;grid-template-columns:1fr auto}.links{grid-row:2;grid-column:1/-1;gap:0}#account{grid-row:1;grid-column:2}.brand{justify-self:start}}

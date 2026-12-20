@@ -1,0 +1,59 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quỹ Đạo · Thống kê</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fc;color:#142744;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1120px;margin:auto;padding:30px 20px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #d8e2f1;padding-bottom:20px;margin-bottom:26px}a{color:#2258cd;text-decoration:none;font-weight:700}h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,35px);letter-spacing:-1px}h2{font-size:18px}p,small,th{color:#586b87}small{font-size:13px}select,button{font:inherit;border:1px solid #ccd9ee;color:inherit;border-radius:10px;background:white;padding:9px 12px;cursor:pointer}button{background:#2058ce;color:white;border:0}section,article{background:white;border:1px solid #dfe7f3;border-radius:16px;padding:20px;margin:16px 0}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}article{margin:0}strong{display:block;font-size:30px;letter-spacing:-1px}.plot{display:flex;gap:3px;height:200px;margin:22px 0 10px;background:repeating-linear-gradient(to top,#e2e9f2 0 1px,transparent 1px 25%)}.bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:end;align-items:center;cursor:pointer}.bar:hover,.bar:focus{background:#eef3fd}.bar i{width:70%;max-width:55px}.m{background:#255cda}.g{background:#16a493}em{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right}th,td{padding:13px 9px;border-bottom:1px solid #e2e9f2}th{font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:0}#detail{color:#1b447b;background:#eff5ff;padding:11px;border-radius:9px;margin-top:16px}#status{margin-top:10px}section>div{overflow:auto}@media(max-width:760px){.cards{grid-template-columns:1fr 1fr;gap:8px}article,section{padding:13px}main{padding:18px 12px}strong{font-size:25px}.plot{gap:1px}body{font-size:14px}}
+</style><main>
+<header><a href="/">← Quỹ Đạo · Vật lý 12</a><small>Riêng tư · Chủ trang</small></header>
+<div class="row"><h1>Hoạt động học tập</h1><nav><select id="days" aria-label="Khoảng thời gian"><option value="1">Hôm nay</option><option selected value="7">7 ngày qua</option><option value="30">30 ngày qua</option></select><button id="reload">Làm mới</button></nav></div>
+<p id="status" role="status">Đang tải…</p><div id="data" hidden>
+<div class="cards" id="cards"></div>
+<section><div class="row"><h2 id="title">Theo ngày</h2><select id="metric" aria-label="Chỉ số"><option value="views">Lượt xem</option><option value="questions">Câu đã chấm</option><option value="seconds">Phút học</option><option value="exams">Bài thi đã nộp</option></select></div>
+<p><em class="m"></em>Đã đăng nhập　<em class="g"></em>Khách</p>
+<div class="plot" id="plot"></div><div class="row" id="axis"></div><p id="detail"></p></section>
+<section><h2>So sánh hai nhóm</h2><div><table><thead><tr><th>Nhóm</th><th>Lượt xem</th><th>Trình duyệt</th><th>Câu đã chấm</th><th>Bài thi</th><th>Phút học</th><th>Phút / trình duyệt</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<p id="accounts"></p><small>Mỗi lần mở hoặc tải lại trang học được tính một lượt xem. Một trình duyệt có thể xuất hiện ở cả hai nhóm, tổng chỉ tính một lần. Mã trình duyệt thay đổi khi xóa dữ liệu hoặc đổi trình duyệt. Thời gian học ước tính khi đang mở bài và có tương tác trong 2 phút gần nhất. Chỉ có dữ liệu hoạt động kể từ khi bật thống kê.</small>
+</div></main>
+<script>
+const el=id=>document.getElementById(id),fmt=n=>(n||0).toLocaleString('vi-VN',{maximumFractionDigits:1}),zone={timeZone:'Asia/Ho_Chi_Minh'}
+let d,seq=0
+function chart(){
+ if(!d)return
+ const k=el('metric').value,unit=k==='seconds'?60:1,hour=d.step===3600000
+ const bins=Array.from({length:1+Math.floor((d.now-d.from)/d.step)},(_,i)=>({label:hour?i+'h':new Date(d.from+i*d.step).toLocaleDateString('vi-VN',{...zone,day:'2-digit',month:'2-digit'}),v:[0,0]}))
+ for(const x of d.series)if(bins[x.slot])bins[x.slot].v[x.member]=x[k]/unit
+ const peak=Math.max(...bins.map(b=>b.v[0]+b.v[1]))
+ el('title').textContent=(hour?'Theo giờ':'Theo ngày')+' · Cao nhất '+fmt(peak)
+ el('plot').replaceChildren()
+ let last
+ for(const {v,label} of bins){
+ const b=document.createElement('div');b.className='bar';b.tabIndex=0
+ const msg=label+' · Đã đăng nhập '+fmt(v[1])+' · Khách '+fmt(v[0])+' · Tổng '+fmt(v[1]+v[0])
+ b.setAttribute('aria-label',msg)
+ b.onclick=b.onfocus=b.onmouseenter=()=>el('detail').textContent=msg
+ b.innerHTML='<i class="g" style="height:'+100*v[0]/(peak||1)+'%"></i><i class="m" style="height:'+100*v[1]/(peak||1)+'%"></i>'
+ el('plot').append(b);last=b
+ }
+ el('axis').innerHTML=bins.map(({label},i)=>i===bins.length-1||((bins.length-1-i)%Math.ceil(bins.length/7)===0)||!i?'<small>'+label+'</small>':'').join('')
+ last.onclick()
+}
+async function refresh(){
+ const n=++seq
+ try{
+ const r=await fetch('/api/admin?days='+el('days').value,{cache:'no-store'})
+ if(n!==seq)return
+ if(!r.ok)throw Error()
+ const x=await r.json();if(n!==seq)return
+ d=x
+ const [g,m,t]=[0,1,2].map(j=>d.totals.find(v=>v.member===j)||{})
+ el('cards').innerHTML=[['Lượt xem',t.views],['Trình duyệt',t.browsers],['Tài khoản hoạt động',t.users],['Lượt xem của khách',g.views]].map(([l,v])=>'<article><p>'+l+'</p><strong>'+fmt(v)+'</strong></article>').join('')
+ el('rows').innerHTML=[m,g,t].map((v,i)=>'<tr><td>'+['<em class="m"></em>Đã đăng nhập','<em class="g"></em>Khách','Tổng'][i]+'</td>'+[v.views,v.browsers,v.questions,v.exams,v.seconds/60,v.seconds/60/v.browsers].map(a=>'<td>'+fmt(a)+'</td>').join('')+'</tr>').join('')
+ el('accounts').textContent='Có '+fmt(d.saved)+' tài khoản đã lưu tiến độ từ khi có tính năng đồng bộ.'
+ el('status').textContent='Cập nhật '+new Date(d.now).toLocaleString('vi-VN',zone)+' · Giờ Việt Nam · Tự làm mới mỗi phút'
+ chart();el('data').hidden=false
+ }catch{if(n===seq){d=null;el('data').hidden=true;el('status').textContent='Không tải được dữ liệu. Kiểm tra kết nối và tài khoản chủ trang.'}}
+}
+el('days').onchange=el('reload').onclick=refresh;el('metric').onchange=chart
+addEventListener('pagehide',()=>{el('data').hidden=true;seq++;d=null})
+addEventListener('pageshow',refresh)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){el('data').hidden=true;seq++;d=null}else refresh()})
+setInterval(()=>{if(!document.hidden)refresh()},60000)
+</script></html>

@@ -1,0 +1,13 @@
+const srcIds=[13,14,4,1,12,9,8,11,10,7,6,5,2,3],pdfById=Object.fromEntries(originals.map(q=>[q.id,q]))
+let ds=state.pdf??={answers:{},results:{},last:{},stars:{}}
+const qsOf=d=>originals.filter(q=>q.doc==d),pt=s=>['','I','II','III'][s],qn=q=>pt(q.s)+'.'+q.n
+const escapePDF=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function docs(){page(10,heading('Đề gốc',btn('Thi thử','exams()','chip'))+'<div class="docgrid">'+srcIds.map(d=>{
+let a=qsOf(d).map(q=>'pdf'+q.id),n=a.filter(i=>outcome(i)!=null).length
+return '<div class="card pad"><small>'+n+' / '+a.length+' đã chấm</small><h3>'+docTitles[d]+'</h3><div class="thin"><div style="width:'+100*n/a.length+'%"></div></div>'+btn('Xem đề','docSet('+d+')','chip selected')+'</div>'}).join('')+'</div>')}
+function docSet(d){let a=qsOf(d)
+page(10,'<div class="quiz">'+btn('Tất cả đề','docs()','chip')+heading(docTitles[d],a.length+' câu')+'<div class="frow">'+btn('Luyện đề','docRun('+d+',0)','btn primary')+btn('Thi 50 phút','start(docTitles['+d+'],qsOf('+d+').map(q=>&quot;pdf&quot;+q.id),true)')+(ds.last[d]?btn('Từ câu gần nhất','docRun('+d+','+ds.last[d]+')'):'')+'</div>'+[1,2,3].map(s=>heading(pt(s)+'. '+types[s-1])+'<div class="qlinks">'+a.map((q,j)=>s!==q.s?'':btn(q.n,'docRun('+d+','+j+')',ds.results[q.id]==null?'':ds.results[q.id]?'passed':'missed')).join('')+'</div>').join('')+'</div>')}
+function docRun(d,j){mixStart(docTitles[d],qsOf(d).map(q=>'pdf'+q.id),j)}
+function extraPlot(g){
+let h=g=='melt',pts=h?[[0,20],[2,60],[5,60],[7,80]]:[[1,100],[1,300],[4,100]],xs=h?[0,2,5,7]:[0,1,4],ys=h?[20,60,80]:[100,300],X=x=>58+x*(h?46:80),Y=y=>235-y*(h?2.45:0.63)
+return '<svg class="diagram" width="460" viewBox="0 0 452 290" aria-label="'+(h?'Nhiệt độ theo phút qua các điểm (0,20), (2,60), (5,60), (7,80)':'Chu trình A (1,100), B (1,300), C (4,100)')+'" role="img"><g stroke="#9aaec7" stroke-dasharray="4 4">'+xs.slice(1).map(x=>'<path d="M'+X(x)+' 235V30"/>').join('')+ys.map(y=>'<path d="M58 '+Y(y)+'H386"/>').join('')+'</g><path d="M58 23V235H414" stroke="#203751" fill="none" stroke-width="2"/><g fill="#142b4d" font-size="16">'+xs.map(x=>'<text x="'+X(x)+'" y="255" text-anchor="middle">'+x+'</text>').join('')+ys.map(y=>'<text x="49" y="'+(Y(y)+5)+'" text-anchor="end">'+y+'</text>').join('')+'<text x="12" y="17">'+(h?'t (°C)':'p (kPa)')+'</text><text x="350" y="278">'+(h?'τ (phút)':'V (L)')+'</text>'+(h?'':'<text x="121" y="194">A</text><text x="120" y="37">B</text><text x="386" y="171">C</text>')+'</g><polyline fill="none" stroke="#2456cc" stroke-width="3" points="'+(h?pts:pts.concat([pts[0]])).map(([x,y])=>X(x)+','+Y(y)).join(' ')+'"/>'+pts.map(([x,y])=>'<circle fill="#2456cc" r="4" cx="'+X(x)+'" cy="'+Y(y)+'"/>').join('')+'</svg>'}
